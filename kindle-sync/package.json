@@ -1,0 +1,16 @@
+{
+  "name": "kindle-sync",
+  "private": true,
+  "type": "module",
+  "description": "Keep the Notion Books DB in sync with the Kindle library (bought + samples), plus a CLI to register physical books.",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "sync": "node --no-warnings sync.mjs",
+    "login": "node --no-warnings login.mjs",
+    "add-book": "node --no-warnings add-book.mjs",
+    "test": "node --no-warnings --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
