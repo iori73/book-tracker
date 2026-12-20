@@ -38,9 +38,9 @@ async function lookupNdl(title) {
     const item = xml.split('<item>')[1];
     if (!item) return null;
     const pick = (re) => (item.match(re) ?? [])[1];
-    const creators = [...item.matchAll(/<dc:creator>([^<]+)<\/dc:creator>/g)].map((m) =>
-      ndlName(m[1]),
-    );
+    const creators = [...item.matchAll(/<dc:creator>([^<]+)<\/dc:creator>/g)]
+      .map((m) => ndlName(m[1]))
+      .filter((a) => /[A-Za-z\u3040-\u30FF\u4E00-\u9FFF]/.test(a)); // no bare ids
     return {
       title: pick(/<title>([^<]+)<\/title>/)?.split(' : ')[0],
       author: creators.join(', '),

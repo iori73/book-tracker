@@ -116,6 +116,7 @@ async function main() {
   }
   for (const u of result.updates) log(`~ 更新 ${u.book.name}: ${u.why.join(', ')}`);
   for (const s of result.skipped) log(`- 除外 ${s.item.title} (${s.reason})`);
+  for (const w of result.waiting) log(`… 保留 ${w.title}（書名がローマ字。クラウドの書名待ち）`);
   if (result.deferred.length) {
     log(`! 上限 ${config.maxCreatesPerRun} 件を超えた ${result.deferred.length} 件は次回以降（--max-create で変更）`);
     for (const c of result.deferred) log(`  (保留) [${c.props.formats.join('+')}] ${c.props.name}`);

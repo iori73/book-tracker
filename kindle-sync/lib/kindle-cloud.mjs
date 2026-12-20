@@ -10,7 +10,10 @@ export class AmazonAuthError extends Error {}
 
 export async function openProfile({ headless = true } = {}) {
   fs.mkdirSync(config.amazonProfileDir, { recursive: true });
+  // The installed Google Chrome (no browser download); its own profile dir,
+  // separate from the everyday Chrome profile.
   return chromium.launchPersistentContext(config.amazonProfileDir, {
+    channel: 'chrome',
     headless,
     locale: 'ja-JP',
     viewport: { width: 1280, height: 900 },

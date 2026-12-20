@@ -24,7 +24,7 @@ export function readLocalLibrary(dbPath = config.kindleDb) {
     const db = new DatabaseSync(path.join(tmp, 'BookData.sqlite'), { readOnly: true });
     const rows = db
       .prepare(
-        `SELECT ZDISPLAYTITLE title, ZBOOKID bookId, ZRAWBOOKTYPE type,
+        `SELECT ZDISPLAYTITLE title, ZSORTTITLE sortTitle, ZBOOKID bookId, ZRAWBOOKTYPE type,
                 ZRAWISUNREAD unread, ZRAWCURRENTPOSITION pos, ZRAWMAXPOSITION max,
                 ZRAWLASTACCESSTIME lastAccess
            FROM ZBOOK
@@ -45,6 +45,9 @@ export function readLocalLibrary(dbPath = config.kindleDb) {
         source: 'local',
         asin,
         title: r.title,
+        // Some Japanese books carry only a romanised title plus a katakana
+        // reading here; the real title must come from the cloud library.
+        romanized: /^[\x00-\x7F]+$/.test(String(r.title)) && /[\u30A0-\u30FF]/.test(String(r.sortTitle ?? '')),
         sample: r.type === TYPE_SAMPLE,
         opened: r.unread === 0,
         percent,

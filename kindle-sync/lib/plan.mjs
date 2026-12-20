@@ -19,6 +19,7 @@ export function mergeItems(cloud = [], local = []) {
       title: cloudSide?.title || prev.title || it.title,
       authors: cloudSide?.authors?.length ? cloudSide.authors : prev.authors,
       sample,
+      romanized: Boolean(cloudSide ? false : prev.romanized || it.romanized),
       // Progress comes from the cloud (covers the iPhone). Local is a fallback hint.
       percent: cloudSide?.percent ?? null,
       localPercent: localSide?.percent ?? prev.localPercent ?? null,
@@ -49,6 +50,7 @@ export function plan({ books, items, skip = [], now = Date.now() }) {
   const skipped = [];
   const known = [...books]; // grows with rows this run will create
   const touched = new Set();
+  const waiting = []; // romanised local titles: wait for the cloud title
   const nowIso = new Date(now).toISOString();
 
   // Bought copies first so a sample never claims a row a purchase should.
@@ -70,6 +72,10 @@ export function plan({ books, items, skip = [], now = Date.now() }) {
     const url = `https://www.amazon.co.jp/dp/${item.asin}`;
 
     if (!book) {
+      if (item.romanized) {
+        waiting.push(item);
+        continue;
+      }
       if (item.sample && config.createSamples === 'none') continue;
       if (item.sample && config.createSamples === 'opened' && !item.opened) continue;
       if (config.excludeTitles.some((t) => titleKey(t) === titleKey(item.title))) continue;
@@ -137,5 +143,5 @@ export function plan({ books, items, skip = [], now = Date.now() }) {
   }
 
   const deferred = creates.splice(config.maxCreatesPerRun);
-  return { creates, updates, skipped, deferred };
+  return { creates, updates, skipped, deferred, waiting };
 }
