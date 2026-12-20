@@ -12,10 +12,10 @@ copies purchase mails to a Notion page. Personal lines are already removed.)
 
 - Books data source: `collection://4418db1f-7da8-44b1-bcbe-4faae4de50f4`
   (fetch it first for the exact property names).
-- Inbox: the Notion page titled **「Books 受信箱」**. Each **unchecked** to-do
+- Inbox: the Notion page **「Books 受信箱」** (id `43c33d06cce381cbac80e6d84a118bee`). Each **unchecked** to-do
   is one purchase mail: `YYYY-MM-DD sender-domain — subject`, with a child
   paragraph holding the item lines of the mail.
-- Skip list: the Notion page titled **「Books 除外リスト」** (search for it).
+- Skip list: the Notion page **「Books 除外リスト」** (id `43c33d06cce38132acaac40e6db4ab3a`).
   Every line on it is a book never to register (gifts, course books…). A line
   may be a title, optionally followed by " — note".
 - Mode: `daily` unless the run message says `backfill`. In `backfill`, do
@@ -32,8 +32,9 @@ or a book-shaped product name). Kindle, Audible and magazines are out.
 ## 2. Decide
 
 For each book: title, author (from the mail, else look it up with
-`curl https://api.openbd.jp/v1/get?isbn=…` or
-`https://www.googleapis.com/books/v1/volumes?q=intitle:…`), order date.
+`curl https://api.openbd.jp/v1/get?isbn=…` or the National Diet Library
+`curl "https://ndlsearch.ndl.go.jp/api/opensearch?title=<url-encoded>&cnt=1"`
+(`<dc:creator>`; drop birth years like "1938-"), order date.
 
 Do **not** add, and list under "要確認" instead, when any of these hold:
 - the title is on the skip list (fuzzy: ignore spaces, brackets, edition notes);
