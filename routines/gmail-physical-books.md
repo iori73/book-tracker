@@ -1,34 +1,33 @@
-# Cloud task: physical books from Gmail → Notion Books
+# Cloud task: physical books from the Gmail inbox page → Notion Books
 
 You are a cloud agent run daily. Goal: every physical (paper) book the owner
 bought reaches the Notion "Books" database. Kindle and Audible are handled by
 other jobs — ignore them.
 
-Connectors: Gmail (read only) and Notion.
+Connectors: Notion only. (Gmail is not available to this task: a Google
+Apps Script in the owner's account — `apps-script/gmail-books-inbox.gs` —
+copies purchase mails to a Notion page. Personal lines are already removed.)
 
 ## Inputs
 
 - Books data source: `collection://4418db1f-7da8-44b1-bcbe-4faae4de50f4`
   (fetch it first for the exact property names).
+- Inbox: the Notion page titled **「Books 受信箱」**. Each **unchecked** to-do
+  is one purchase mail: `YYYY-MM-DD sender-domain — subject`, with a child
+  paragraph holding the item lines of the mail.
 - Skip list: the Notion page titled **「Books 除外リスト」** (search for it).
   Every line on it is a book never to register (gifts, course books…). A line
   may be a title, optionally followed by " — note".
-- Mode: `daily` unless the run message says `backfill`.
+- Mode: `daily` unless the run message says `backfill`. In `backfill`, do
+  everything except writing: report what you would add.
 
-## 1. Find purchase emails
+## 1. Read the inbox
 
-- `daily`: mail from the last **3 days** (overlap is fine; step 3 dedupes).
-- `backfill`: all mail. **Do not write to Notion in backfill**: only report.
+Take every unchecked to-do. A mail may hold several items; a mail may also
+hold no book at all (clothes, food…) — that is normal.
 
-Search for order / purchase confirmations from bookshops and flea markets, e.g.
-Amazon.co.jp (注文の確認, 発送済み — physical items only, not Kindle/Audible),
-メルカリ (購入手続きが完了 / 商品を購入しました), ラクマ, Yahoo!フリマ, ヤフオク,
-楽天ブックス, honto, 紀伊國屋書店, 丸善ジュンク堂, ヨドバシ.com, BOOKOFF,
-HMV&BOOKS, e-hon, 日本の古本屋, TSUTAYA. Also any other sender whose mail is
-plainly a book purchase.
-
-Keep only items that are books (title, ISBN, 出版社, 単行本/文庫/新書, or a
-book-shaped product name). Skip magazines unless clearly a book-like issue.
+Keep only items that are paper books (title, ISBN, 出版社, 単行本/文庫/新書,
+or a book-shaped product name). Kindle, Audible and magazines are out.
 
 ## 2. Decide
 
@@ -38,8 +37,8 @@ For each book: title, author (from the mail, else look it up with
 
 Do **not** add, and list under "要確認" instead, when any of these hold:
 - the title is on the skip list (fuzzy: ignore spaces, brackets, edition notes);
-- likely a gift: ギフト設定 / ギフト包装 / のし, a delivery name or address
-  different from the usual one, or a children's picture book / 学習まんが;
+- likely a gift: ギフト設定 / ギフト包装 / のし / ギフト用領収書 in the mail,
+  or a children's picture book / 学習まんが / 絵本;
 - you are not sure it is a book, or it was cancelled / returned.
 
 ## 3. Write (daily mode only)
@@ -52,6 +51,9 @@ brackets; a Notion title may be truncated with "...").
 - There but `Format` lacks "物理" → add "物理" (keep the other options) and
   set `Acquired` only if empty.
 - There with "物理" → nothing.
+
+Then **check the to-do** in the inbox (also for mails with no book, and for
+"要確認" ones once listed). Never delete inbox blocks.
 
 Never delete, archive or rename pages, never change Status of an existing
 page, and never touch any other property. At most 10 new pages per run; if

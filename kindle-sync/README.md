@@ -6,7 +6,7 @@
 | 経路 | どこで | 何を |
 |---|---|---|
 | Kindle（購入・サンプル） | Mac、毎日 21:30（launchd） | `sync.mjs --apply` |
-| 物理本（Gmail の購入メール） | claude.ai のクラウド定期タスク | `../routines/gmail-physical-books.md` |
+| 物理本（Gmail の購入メール） | Google Apps Script が Notion「Books 受信箱」へ写す → クラウド定期タスクが登録 | `../apps-script/gmail-books-inbox.gs`, `../routines/gmail-physical-books.md` |
 | 物理本（直接） | 手元 / チャット「この本を登録して」 | `add-book.mjs` |
 | 除外（贈り物・大学指定など） | Notion ページ「Books 除外リスト」 | 全経路が読む |
 
