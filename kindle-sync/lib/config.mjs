@@ -40,6 +40,8 @@ export const config = {
   // Titles never to create (rows the integration cannot see, etc.).
   excludeTitles: local.excludeTitles ?? [],
   // A local "last opened" newer than this counts as "reading now".
+  // Kindle Unlimited loans: not registered until the owner decides.
+  createUnlimited: Boolean(local.createUnlimited ?? false),
   recentDays: 14,
 };
 

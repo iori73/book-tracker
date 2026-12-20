@@ -25,7 +25,9 @@ function parseAuthors(list) {
   return (list ?? [])
     .flatMap((a) => String(a).split(':'))
     .map((a) => a.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    // Latin "Surname, Given" → "Given Surname"
+    .map((a) => (/^[A-Za-z .'-]+, [A-Za-z .'-]+$/.test(a) ? a.split(', ').reverse().join(' ') : a));
 }
 
 function toItem(raw) {
@@ -37,7 +39,9 @@ function toItem(raw) {
     title: raw.title ?? '',
     authors: parseAuthors(raw.authors),
     sample: kind.includes('SAMPLE'),
-    percent: typeof pct === 'number' ? Math.round(pct) : null,
+    // The library list reports 0 for every book (2026-12-20), so 0 means unknown.
+    percent: typeof pct === 'number' && pct > 0 ? Math.round(pct) : null,
+    unlimited: raw.originType === 'KINDLE_UNLIMITED',
     opened: typeof pct === 'number' ? pct > 0 : null,
     lastOpened: null,
     raw,

@@ -19,6 +19,7 @@ export function mergeItems(cloud = [], local = []) {
       title: cloudSide?.title || prev.title || it.title,
       authors: cloudSide?.authors?.length ? cloudSide.authors : prev.authors,
       sample,
+      unlimited: Boolean(cloudSide?.unlimited || prev.unlimited),
       romanized: Boolean(cloudSide ? false : prev.romanized || it.romanized),
       // Progress comes from the cloud (covers the iPhone). Local is a fallback hint.
       percent: cloudSide?.percent ?? null,
@@ -72,8 +73,12 @@ export function plan({ books, items, skip = [], now = Date.now() }) {
     const url = `https://www.amazon.co.jp/dp/${item.asin}`;
 
     if (!book) {
+      if (item.unlimited && !config.createUnlimited) {
+        waiting.push({ ...item, why: 'Kindle Unlimited（読み放題）' });
+        continue;
+      }
       if (item.romanized) {
-        waiting.push(item);
+        waiting.push({ ...item, why: '書名がローマ字。クラウドの書名待ち' });
         continue;
       }
       if (item.sample && config.createSamples === 'none') continue;
@@ -116,12 +121,12 @@ export function plan({ books, items, skip = [], now = Date.now() }) {
     }
     if (!book.author && item.authors.length) {
       changes.author = item.authors.join(', ');
-      why.push('著者を補う');
+      why.push(`著者を補う（${changes.author}）`);
     }
 
     // Progress (cloud only, bought books only)
     const pctChanged =
-      !item.sample && item.percent != null && item.percent !== book.kindlePercent;
+      !item.sample && item.percent != null && item.percent > (book.kindlePercent ?? -1); // never lower progress
     if (pctChanged) {
       changes.percent = item.percent;
       changes.syncedAt = nowIso;
