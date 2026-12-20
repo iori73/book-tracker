@@ -3,7 +3,7 @@
 //   node sync.mjs              dry run: print the plan, change nothing
 //   node sync.mjs --apply      write the plan to Notion (no deletions, ever)
 // Options: --no-cloud  --no-local  --debug  --max-create N
-//          --samples all|opened|none  --exclude "title" (repeatable)
+//          --samples all|opened|progress|none  --exclude "title" (repeatable)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';

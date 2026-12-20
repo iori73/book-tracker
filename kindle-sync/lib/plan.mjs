@@ -23,7 +23,7 @@ export function mergeItems(cloud = [], local = []) {
       romanized: Boolean(cloudSide ? false : prev.romanized || it.romanized),
       // Progress comes from the cloud (covers the iPhone). Local is a fallback hint.
       percent: cloudSide?.percent ?? null,
-      localPercent: localSide?.percent ?? prev.localPercent ?? null,
+      localPercent: localSide?.localPercent ?? localSide?.percent ?? prev.localPercent ?? null,
       opened: Boolean(prev.opened || it.opened),
       lastOpened: localSide?.lastOpened ?? prev.lastOpened ?? null,
     });
@@ -73,7 +73,8 @@ export function plan({ books, items, skip = [], now = Date.now() }) {
     const url = `https://www.amazon.co.jp/dp/${item.asin}`;
 
     if (!book) {
-      if (item.unlimited && !config.createUnlimited) {
+      const progressed = (item.percent ?? item.localPercent ?? 0) > 0;
+      if (item.unlimited && !(config.createUnlimited === true || (config.createUnlimited === 'progress' && progressed))) {
         waiting.push({ ...item, why: 'Kindle Unlimited（読み放題）' });
         continue;
       }
@@ -82,6 +83,7 @@ export function plan({ books, items, skip = [], now = Date.now() }) {
         continue;
       }
       if (item.sample && config.createSamples === 'none') continue;
+      if (item.sample && config.createSamples === 'progress' && !progressed) continue;
       if (item.sample && config.createSamples === 'opened' && !item.opened) continue;
       if (config.excludeTitles.some((t) => titleKey(t) === titleKey(item.title))) continue;
       known.push({ pending: true, name: item.title, asin: item.asin, formats: [fmt] });

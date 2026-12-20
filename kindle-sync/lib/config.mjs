@@ -36,12 +36,12 @@ export const config = {
   // Safety rails for unattended runs.
   maxCreatesPerRun: Number(process.env.MAX_CREATES ?? 20),
   // Which Kindle samples get a new row: 'all' | 'opened' | 'none'.
-  createSamples: process.env.CREATE_SAMPLES ?? local.createSamples ?? 'opened',
+  createSamples: process.env.CREATE_SAMPLES ?? local.createSamples ?? 'progress', // all|opened|progress|none
   // Titles never to create (rows the integration cannot see, etc.).
   excludeTitles: local.excludeTitles ?? [],
   // A local "last opened" newer than this counts as "reading now".
   // Kindle Unlimited loans: not registered until the owner decides.
-  createUnlimited: Boolean(local.createUnlimited ?? false),
+  createUnlimited: local.createUnlimited ?? false, // true | false | 'progress'
   recentDays: 14,
 };
 
