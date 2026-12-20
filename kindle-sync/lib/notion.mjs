@@ -67,7 +67,7 @@ export class Notion {
     return out;
   }
 
-  /** Skip list: every bullet / to-do / paragraph line on the skip page. */
+  /** Skip list: every bullet / numbered / to-do line on the skip page. */
   async skipList() {
     if (!config.skipListPageId) return [];
     const lines = [];
@@ -76,6 +76,7 @@ export class Notion {
       const qs = cursor ? `?start_cursor=${cursor}` : '';
       const res = await call('GET', `/blocks/${config.skipListPageId}/children${qs}`, null, this.token);
       for (const b of res.results) {
+        if (!['bulleted_list_item', 'numbered_list_item', 'to_do'].includes(b.type)) continue;
         const rich = b[b.type]?.rich_text;
         if (rich) {
           const text = plain(rich).trim();

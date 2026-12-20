@@ -3,6 +3,7 @@
 //   node sync.mjs              dry run: print the plan, change nothing
 //   node sync.mjs --apply      write the plan to Notion (no deletions, ever)
 // Options: --no-cloud  --no-local  --debug  --max-create N
+//          --samples all|opened|none  --exclude "title" (repeatable)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -16,6 +17,9 @@ const has = (f) => args.includes(f);
 const apply = has('--apply');
 const maxIdx = args.indexOf('--max-create');
 if (maxIdx >= 0) config.maxCreatesPerRun = Number(args[maxIdx + 1]);
+const smpIdx = args.indexOf('--samples');
+if (smpIdx >= 0) config.createSamples = args[smpIdx + 1];
+args.forEach((a, i) => a === '--exclude' && config.excludeTitles.push(args[i + 1]));
 
 function notify(title, message) {
   try {
@@ -96,6 +100,15 @@ async function main() {
 
   const items = mergeItems(cloud, local);
   const result = plan({ books, items, skip });
+
+  // New rows without an author (local-only items): look it up (NDL, Google Books).
+  const { lookupTitle } = await import('./lib/lookup.mjs');
+  for (const c of result.creates) {
+    if (c.props.author) continue;
+    const query = c.props.name.replace(/\s*[(（][^)）]*[)）]\s*$/, '');
+    const meta = await lookupTitle(query);
+    if (meta?.author) c.props.author = meta.author;
+  }
 
   for (const c of result.creates) {
     const p = c.props;

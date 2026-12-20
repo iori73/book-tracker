@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeItems, plan } from '../lib/plan.mjs';
+import { config } from '../lib/config.mjs';
+config.createSamples = 'all';
+config.excludeTitles = [];
 import { asinFromUrl, cleanTitle, findBook, isSkipped, titleKey } from '../lib/match.mjs';
 
 const NOW = Date.parse('2026-12-20T12:00:00Z');
@@ -102,5 +105,12 @@ test('no sample marker on a row that is already owned', () => {
     items: [item({ asin: 'B0CCCCCCCC', title: 'ノンデザイナーズ・デザインブック [第4版]', sample: true })],
   });
   assert.equal(r.updates.length, 0);
+  assert.equal(r.creates.length, 0);
+});
+
+test('samples mode "opened" skips unread samples', () => {
+  config.createSamples = 'opened';
+  const r = plan({ books: [], now: NOW, items: [item({ asin: 'B0DDDDDDDD', title: '未読サンプル', sample: true })] });
+  config.createSamples = 'all';
   assert.equal(r.creates.length, 0);
 });

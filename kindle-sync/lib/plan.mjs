@@ -1,7 +1,7 @@
 // Decide what to change in Notion. Pure: no I/O, so it is easy to test and
 // the dry-run output is exactly what --apply would do.
 import { FORMAT_KINDLE, FORMAT_SAMPLE, config } from './config.mjs';
-import { cleanTitle, findBook, isSkipped } from './match.mjs';
+import { cleanTitle, findBook, isSkipped, titleKey } from './match.mjs';
 
 /** Merge cloud and local views of the library into one item per ASIN. */
 export function mergeItems(cloud = [], local = []) {
@@ -70,6 +70,9 @@ export function plan({ books, items, skip = [], now = Date.now() }) {
     const url = `https://www.amazon.co.jp/dp/${item.asin}`;
 
     if (!book) {
+      if (item.sample && config.createSamples === 'none') continue;
+      if (item.sample && config.createSamples === 'opened' && !item.opened) continue;
+      if (config.excludeTitles.some((t) => titleKey(t) === titleKey(item.title))) continue;
       known.push({ pending: true, name: item.title, asin: item.asin, formats: [fmt] });
       const status = statusForNew(item, now);
       const props = {

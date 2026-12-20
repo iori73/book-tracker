@@ -1,17 +1,26 @@
 // Shared settings. Nothing secret lives here: the Notion token is read from
 // the macOS Keychain (or NOTION_TOKEN) at run time, never from the repo.
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const home = os.homedir();
+const localDir = path.join(home, 'Library/Application Support/book-tracker');
+// Per-machine settings kept out of the public repo (page ids, choices).
+let local = {};
+try {
+  local = JSON.parse(fs.readFileSync(path.join(localDir, 'config.json'), 'utf8'));
+} catch {
+  /* optional */
+}
 
 export const config = {
   // Notion "Books" database (the portfolio's reading garden reads this one).
   booksDatabaseId: process.env.BOOKS_DATABASE_ID ?? '755779f0860541a79a34c0452d8f0f46',
   // A plain Notion page whose bullet list is the skip list (gifts, course books…).
   // Both this script and the Gmail cloud task read it. Set after the page exists.
-  skipListPageId: process.env.BOOKS_SKIP_PAGE_ID ?? '',
+  skipListPageId: process.env.BOOKS_SKIP_PAGE_ID ?? local.skipListPageId ?? '',
 
   keychainService: 'book-tracker-notion',
 
@@ -26,6 +35,10 @@ export const config = {
 
   // Safety rails for unattended runs.
   maxCreatesPerRun: Number(process.env.MAX_CREATES ?? 20),
+  // Which Kindle samples get a new row: 'all' | 'opened' | 'none'.
+  createSamples: process.env.CREATE_SAMPLES ?? local.createSamples ?? 'opened',
+  // Titles never to create (rows the integration cannot see, etc.).
+  excludeTitles: local.excludeTitles ?? [],
   // A local "last opened" newer than this counts as "reading now".
   recentDays: 14,
 };
